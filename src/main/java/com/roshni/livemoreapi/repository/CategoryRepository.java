@@ -10,11 +10,9 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface CategoryRepository extends JpaRepository<Category, Long> {
+public interface CategoryRepository extends JpaRepository<Category, Long>, SlugifiedRepository {
 
     Optional<Category> findBySlug(String slug);
-
-    Boolean existsBySlug(String slug);
 
     Optional<Category> findByName(String name);
 

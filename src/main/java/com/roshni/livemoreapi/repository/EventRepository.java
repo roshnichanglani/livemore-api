@@ -13,11 +13,9 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Repository
-public interface EventRepository extends JpaRepository<Event, Long> {
+public interface EventRepository extends JpaRepository<Event, Long>, SlugifiedRepository {
 
     Optional<Event> findBySlug(String slug);
-
-    Boolean existsBySlug(String slug);
 
     Optional<Event> findByTitle(String title);
 
