@@ -15,25 +15,49 @@ import java.util.Optional;
 @Repository
 public interface EventRepository extends JpaRepository<Event, Long>, SlugifiedRepository {
 
-    Optional<Event> findBySlug(String slug);
+    Optional<Event> findBySlugAndIsDeletedFalse(String slug);
+
+    Optional<Event> findByIdAndIsDeletedFalse(Long id);
 
     Optional<Event> findByTitle(String title);
 
     Boolean existsByTitle(String title);
 
-    // Find all events belonging to a specific category ID (Paged)
-    Page<Event> findByCategoryId(Long categoryId, Pageable pageable);
+    // Public category queries: only non-deleted events with given status (e.g. PUBLISHED)
+    Page<Event> findByCategoryIdAndStatusAndIsDeletedFalse(Long categoryId, EventStatus status, Pageable pageable);
 
-    Page<Event> findByCategorySlug(String categorySlug, Pageable pageable);
+    Page<Event> findByCategorySlugAndStatusAndIsDeletedFalse(String categorySlug, EventStatus status, Pageable pageable);
 
-    // Find events by status with pagination
-    Page<Event> findByStatus(EventStatus status, Pageable pageable);
+    // Find non-deleted events by status with pagination
+    Page<Event> findByStatusAndIsDeletedFalse(EventStatus status, Pageable pageable);
 
-    // Full-text search for events by title or description
-    @Query("SELECT e FROM Event e WHERE lower(e.title) like lower(concat('%', :searchTerm, '%') ) OR lower(e.description) like lower(concat('%', :searchTerm, '%') )")
-    Page<Event> searchEvents(@Param("searchTerm") String searchTerm, Pageable pageable);
+    // Search non-deleted published events by title or description (parentheses around OR are critical)
+    @Query("""
+            SELECT e FROM Event e
+            WHERE e.isDeleted = false
+              AND e.status = :status
+              AND (
+                  lower(e.title) LIKE lower(concat('%', :searchTerm, '%'))
+                  OR lower(e.description) LIKE lower(concat('%', :searchTerm, '%'))
+              )
+            """)
+    Page<Event> searchEvents(
+            @Param("searchTerm") String searchTerm,
+            @Param("status") EventStatus status,
+            Pageable pageable
+    );
 
-    // Find upcoming events starting after a specific date filtered by status
-    @Query("SELECT e FROM Event e WHERE e.status = :status AND e.startTime > :now ORDER BY e.startTime ASC")
-    Page<Event> findUpcomingEvents(@Param("status") EventStatus status, @Param("now")LocalDateTime now, Pageable pageable);
+    // Find upcoming non-deleted events starting after 'now' filtered by status
+    @Query("""
+            SELECT e FROM Event e
+            WHERE e.isDeleted = false
+              AND e.status = :status
+              AND e.startTime > :now
+            ORDER BY e.startTime ASC
+            """)
+    Page<Event> findUpcomingEvents(
+            @Param("status") EventStatus status,
+            @Param("now") LocalDateTime now,
+            Pageable pageable
+    );
 }
