@@ -24,4 +24,5 @@ public interface CategoryRepository extends JpaRepository<Category, Long>, Slugi
     @Query("select c from Category c where lower(c.name) LIKE lower(concat(:prefix, '%')) ORDER BY c.name")
     List<Category> findByNameStartingWith(@Param("prefix") String prefix);
 
+    boolean existsByNameIgnoreCase(String name);
 }
