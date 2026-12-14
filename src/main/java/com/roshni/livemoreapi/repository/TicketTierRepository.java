@@ -25,4 +25,10 @@ public interface TicketTierRepository extends JpaRepository<TicketTier, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from TicketTier t where t.id = :id")
     Optional<TicketTier> findByIdWithLock(@Param("id") Long id);
+
+    List<TicketTier> findByEventIdAndIsDeletedFalseOrderByDisplayOrderAscIdAsc(Long eventId);
+
+    List<TicketTier> findByEventIdAndIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAscIdAsc(Long eventId);
+
+    List<TicketTier> findByEvent_SlugAndIsDeletedFalseAndIsActiveTrueOrderByDisplayOrderAscIdAsc(String slug);
 }
