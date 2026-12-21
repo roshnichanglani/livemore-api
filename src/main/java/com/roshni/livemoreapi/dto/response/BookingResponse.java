@@ -55,16 +55,18 @@ public class BookingResponse {
     }
 
     private static BookingStatus deriveStatus(List<TicketResponse> tickets) {
-        long cancelledCount = tickets.stream()
-                .filter(t -> t.getStatus() == TicketStatus.CANCELLED)
+        long voidedCount = tickets.stream()
+                .filter(t -> t.getStatus() == TicketStatus.CANCELLED
+                        || t.getStatus() == TicketStatus.REFUNDED)
                 .count();
 
-        if (cancelledCount == tickets.size()) {
+        if (voidedCount == tickets.size()) {
             return BookingStatus.CANCELLED;
         }
-        if (cancelledCount > 0) {
+        if (voidedCount > 0) {
             return BookingStatus.PARTIALLY_CANCELLED;
         }
         return BookingStatus.CONFIRMED;
     }
+
 }
