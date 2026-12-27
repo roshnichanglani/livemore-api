@@ -1,9 +1,13 @@
 package com.roshni.livemoreapi.repository;
 
 import com.roshni.livemoreapi.entity.Ticket;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,6 +24,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     // This replaces the need for a heavy Order entity when fetching a user's purchase group!
     List<Ticket> findByBookingReference(String bookingReference);
 
+    List<Ticket> findByBookingReferenceOrderByIdAsc(String bookingReference);
+
     // 4. Find all tickets belonging to a specific event (Paged for admin dashboards & analytics)
     Page<Ticket> findByTicketTier_EventId(Long eventId, Pageable pageable);
 
@@ -32,4 +38,14 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     // Count how many tickets have been sold across an entire event
     // (traversing Ticket -> TicketTier -> Event ID)
     long countByTicketTier_EventId(Long eventId);
+
+    List<Ticket> findByUserIdOrderByCreatedAtDescIdDesc(Long userId);
+
+    List<Ticket> findByTicketTier_EventIdOrderByCreatedAtDescIdDesc(Long eventId);
+
+    List<Ticket> findByTicketTierIdOrderByCreatedAtDescIdDesc(Long tierId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Ticket t WHERE t.bookingReference = :bookingReference ORDER BY t.id ASC")
+    List<Ticket> findByBookingReferenceWithLock(@Param("bookingReference") String bookingReference);
 }
