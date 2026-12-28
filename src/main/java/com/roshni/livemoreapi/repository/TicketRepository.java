@@ -48,4 +48,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Ticket t WHERE t.bookingReference = :bookingReference ORDER BY t.id ASC")
     List<Ticket> findByBookingReferenceWithLock(@Param("bookingReference") String bookingReference);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Ticket t WHERE t.ticketCode = :ticketCode")
+    Optional<Ticket> findByTicketCodeWithLock(@Param("ticketCode") String ticketCode);
 }
