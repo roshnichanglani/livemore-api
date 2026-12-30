@@ -43,6 +43,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/events/**").permitAll() // Anyone can view events
                         .requestMatchers(HttpMethod.GET, "/api/v1/categories/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ticket-tiers/**").permitAll()
 
                         // 2. Everything else requires authentication (booking, publishing, profiles, etc.)
                         .anyRequest().authenticated()
