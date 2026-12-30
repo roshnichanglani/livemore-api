@@ -41,9 +41,8 @@ public class TicketTierServiceImpl implements TicketTierService {
         int maxPerOrder = request.getMaxPerOrder() != null ? request.getMaxPerOrder() : DEFAULT_MAX_PER_ORDER;
         validateMaxPerOrder(maxPerOrder, request.getCapacity());
 
-        if(request.getDisplayOrder() != null) {
-           validateDisplayOrder(request.getDisplayOrder());
-        }
+        int displayOrder = request.getDisplayOrder() != null ? request.getDisplayOrder() : 0;
+        validateDisplayOrder(displayOrder);
 
         String normalizedName = request.getName().trim();
 
@@ -53,8 +52,8 @@ public class TicketTierServiceImpl implements TicketTierService {
                 .event(event)
                 .price(request.getPrice())
                 .capacity(request.getCapacity())
-                .maxPerOrder(request.getMaxPerOrder())
-                .displayOrder(request.getDisplayOrder())
+                .maxPerOrder(maxPerOrder)
+                .displayOrder(displayOrder)
                 .bookingStartTime(request.getBookingStartTime())
                 .bookingEndTime(request.getBookingEndTime())
                 .build();
@@ -222,7 +221,7 @@ public class TicketTierServiceImpl implements TicketTierService {
 
     private TicketTier findActiveTierInEventOrThrow(Long eventId, Long tierId) {
         TicketTier tier = ticketTierRepository.findById(tierId).orElseThrow(
-                () -> new ResourceNotFoundException("Ticket TIer", "id", tierId)
+                () -> new ResourceNotFoundException("Ticket Tier", "id", tierId)
         );
 
         if(Boolean.TRUE.equals(tier.getIsDeleted())) {
