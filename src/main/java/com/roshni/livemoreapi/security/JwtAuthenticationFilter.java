@@ -51,6 +51,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 //Load user details
                 UserDetails userDetails = userDetailsService.loadUserById(userId);
 
+                if (!userDetails.isEnabled()) {
+                    SecurityContextHolder.clearContext();
+                    filterChain.doFilter(request, response);
+                    return;
+                }
+
                 //Create authentication token
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                         userDetails,
@@ -69,7 +75,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 log.debug("Set authentication for user: {}", userDetails.getUsername());
             }
         } catch(Exception e) {
-            log.error("Cannot set user authentication: {}", e.getMessage());
+            SecurityContextHolder.clearContext();
+            log.debug("Cannot set user authentication", e);
         }
 
         // Continue Filter Chain
