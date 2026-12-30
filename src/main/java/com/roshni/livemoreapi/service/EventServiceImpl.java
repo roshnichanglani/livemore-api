@@ -91,6 +91,10 @@ public class EventServiceImpl implements EventService {
 
         verifyOrganizer(event, organizerId);
 
+        if (event.getStatus() == EventStatus.CANCELLED) {
+            throw new BadRequestException("Cancelled events cannot be updated");
+        }
+
         if (request.getTitle() != null) {
             event.setTitle(request.getTitle());
             String uniqueSlug = SlugUtil.generateUniqueSlug(request.getTitle(), eventRepository);
