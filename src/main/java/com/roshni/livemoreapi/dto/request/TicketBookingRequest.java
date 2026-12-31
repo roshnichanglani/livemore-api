@@ -1,4 +1,5 @@
 package com.roshni.livemoreapi.dto.request;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -16,6 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 public class TicketBookingRequest {
 
+    @Valid
     @NotEmpty(message = "Booking cart must contain at least one ticket selection")
     private List<TicketItemRequest> items;
 
